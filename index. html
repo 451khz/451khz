@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>451 kHz</title>
+  <meta name="robots" content="noindex, nofollow">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --g1: #1ecc1e;
+      --g2: #13991a;
+      --g3: #0a5c0a;
+      --glow: rgba(30, 204, 30, 0.45);
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: #000000;
+      color: var(--g1);
+      font-family: 'Courier New', Courier, monospace;
+      overflow: hidden;
+      cursor: none;
+    }
+
+    /* ─── SCREEN ─── */
+    #screen {
+      width: 100%; height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(0.8rem, 2vw, 1.4rem) clamp(1rem, 3vw, 2.2rem);
+      animation: flicker 11s infinite;
+    }
+
+    /* scanlines */
+    #screen::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent, transparent 2px,
+        rgba(0,0,0,0.2) 2px, rgba(0,0,0,0.2) 4px
+      );
+      pointer-events: none; z-index: 30;
+    }
+
+    /* vignette */
+    #screen::after {
+      content: '';
+      position: fixed; inset: 0;
+      background: radial-gradient(
+        ellipse at center,
+        transparent 50%,
+        rgba(0,0,0,0.6) 80%,
+        rgba(0,0,0,0.92) 100%
+      );
+      pointer-events: none; z-index: 31;
+    }
+
+    @keyframes flicker {
+      0%,100%  { opacity: 1; }
+      17%      { opacity: 1; }
+      17.3%    { opacity: 0.93; }
+      17.7%    { opacity: 1; }
+      53%      { opacity: 1; }
+      53.2%    { opacity: 0.96; }
+      53.4%    { opacity: 1; }
+      88%      { opacity: 1; }
+      88.1%    { opacity: 0.97; }
+      88.25%   { opacity: 1; }
+    }
+
+    /* ─── HEADER BAR ─── */
+    .bar {
+      font-size: clamp(0.48rem, 1.15vw, 0.66rem);
+      letter-spacing: 0.09em;
+      color: var(--g2);
+      text-shadow: 0 0 4px rgba(19, 153, 26, 0.35);
+      border-bottom: 1px solid var(--g3);
+      padding-bottom: clamp(0.5rem, 1.2vh, 0.8rem);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 0.5em;
+    }
+
+    .bar-left { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-right { white-space: nowrap; flex-shrink: 0; }
+
+    /* ─── MAIN ─── */
+    .main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ─── FREQUENCY ─── */
+    #freq {
+      position: relative;
+      font-size: clamp(3.8rem, 14vw, 9.5rem);
+      font-weight: normal;
+      letter-spacing: 0.07em;
+      color: var(--g1);
+      text-shadow:
+        0 0 5px var(--g1),
+        0 0 16px var(--glow),
+        0 0 38px rgba(30, 204, 30, 0.2);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ─── GLITCH ─── */
+    @keyframes ga {
+      0%   { clip-path: inset(8%  0 80% 0); transform: translate(-4px, 0); }
+      33%  { clip-path: inset(42% 0 40% 0); transform: translate( 3px, 0); }
+      66%  { clip-path: inset(68% 0 16% 0); transform: translate(-3px, 0); }
+      100% { clip-path: inset(24% 0 64% 0); transform: translate( 4px, 0); }
+    }
+    @keyframes gb {
+      0%   { clip-path: inset(55% 0 24% 0); transform: translate( 4px, 0); }
+      33%  { clip-path: inset(14% 0 72% 0); transform: translate(-3px, 0); }
+      66%  { clip-path: inset(78% 0  7% 0); transform: translate( 2px, 0); }
+      100% { clip-path: inset( 2% 0 90% 0); transform: translate(-4px, 0); }
+    }
+
+    #freq.glitching::before,
+    #freq.glitching::after {
+      content: attr(data-text);
+      position: absolute; inset: 0;
+    }
+    #freq.glitching::before {
+      color: #1ecc1e;
+      animation: ga 0.09s steps(1) forwards;
+    }
+    #freq.glitching::after {
+      color: #cc8800;
+      opacity: 0.55;
+      animation: gb 0.09s steps(1) forwards;
+    }
+
+    /* ─── DIVIDER ─── */
+    .divider {
+      border-top: 1px solid var(--g3);
+      margin: clamp(0.5rem, 1.2vh, 0.9rem) 0 0;
+    }
+
+    /* ─── TERMINAL LINE ─── */
+    .terminal {
+      padding: clamp(0.35rem, 0.9vh, 0.6rem) 0;
+      font-size: clamp(0.58rem, 1.4vw, 0.78rem);
+      letter-spacing: 0.06em;
+      color: var(--g1);
+      display: flex;
+      align-items: center;
+      gap: 0.45em;
+    }
+
+    .prompt {
+      color: var(--g2);
+      text-shadow: 0 0 4px rgba(19,153,26,0.3);
+    }
+
+    #msg {
+      text-shadow: 0 0 4px rgba(30,204,30,0.3);
+    }
+
+    #cursor {
+      display: inline-block;
+      width: 0.55em;
+      height: 1.05em;
+      background: var(--g1);
+      vertical-align: middle;
+      box-shadow: 0 0 5px var(--g1), 0 0 12px var(--glow);
+      animation: blink 0.85s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    /* ─── FOOTER ─── */
+    .footer {
+      font-size: clamp(0.46rem, 1vw, 0.58rem);
+      letter-spacing: 0.09em;
+      color: var(--g3);
+      text-shadow: 0 0 3px rgba(10,92,10,0.5);
+      border-top: 1px solid var(--g3);
+      padding-top: clamp(0.4rem, 1vh, 0.65rem);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5em;
+    }
+
+    /* ─── NOISE ─── */
+    #noise {
+      position: fixed; inset: 0;
+      width: 100%; height: 100%;
+      pointer-events: none; z-index: 28;
+      opacity: 0.028;
+      image-rendering: pixelated;
+    }
+
+    /* ─── SCAN ROLL ─── */
+    #roll {
+      position: fixed; left: 0; top: -3px;
+      width: 100%; height: 3px;
+      background: linear-gradient(to right,
+        transparent,
+        rgba(30,204,30,0.06) 25%,
+        rgba(30,204,30,0.12) 50%,
+        rgba(30,204,30,0.06) 75%,
+        transparent
+      );
+      z-index: 29; pointer-events: none;
+      animation: roll 10s linear infinite;
+    }
+    @keyframes roll { 0%{top:-3px} 100%{top:100vh} }
+
+    @media (prefers-reduced-motion: reduce) {
+      #screen { animation: none; }
+      #roll   { animation: none; opacity: 0; }
+      #noise  { display: none; }
+    }
+
+    @media (max-width: 460px) {
+      .bar-left { font-size: 0.44rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="screen">
+
+  <div class="bar">
+    <span class="bar-left">RECEIVER CONTROL v1.4 &nbsp;|&nbsp; CH: 451.000 kHz &nbsp;|&nbsp; MODE: USB/CW &nbsp;|&nbsp; AGC: ON</span>
+    <span class="bar-right">UTC:&nbsp;<span id="utc">--:--:--</span></span>
+  </div>
+
+  <div class="main">
+    <div id="freq" data-text="451 kHz">451 kHz</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="terminal">
+    <span class="prompt">&gt;</span>
+    <span id="msg"></span>
+    <span id="cursor"></span>
+  </div>
+
+  <div class="footer">
+    <span>BFO: +0.000 kHz &nbsp;|&nbsp; SQ: OPEN &nbsp;|&nbsp; PWR: ON &nbsp;|&nbsp; GAIN: AUTO</span>
+    <span>OP: —</span>
+  </div>
+
+</div>
+
+<div id="roll"></div>
+<canvas id="noise"></canvas>
+
+<script>
+"use strict";
+
+/* ── CLOCK ─────────────────────────────────────────────── */
+const utcEl = document.getElementById('utc');
+function tick() {
+  const d = new Date();
+  const p = n => String(n).padStart(2,'0');
+  utcEl.textContent = p(d.getUTCHours())+':'+p(d.getUTCMinutes())+':'+p(d.getUTCSeconds());
+}
+setInterval(tick, 1000);
+tick();
+
+/* ── STATUS MESSAGES ───────────────────────────────────── */
+const MSGS = [
+  'SIGNAL DETECTED',
+  'MONITORING',
+  'TRANSMISSION ACTIVE',
+  'ARCHIVE RECOVERED',
+  'SIGNAL LOST',
+  'RECONNECTING',
+  'UNIDENTIFIED SOURCE',
+  'NO OPERATOR FOUND',
+  'ARCHIVE CORRUPTED',
+  'CARRIER PRESENT',
+  'FREQUENCY LOCKED',
+  'SCANNING',
+  'LAST ENTRY: UNKNOWN',
+  'ORIGIN: UNVERIFIED',
+  'INDEX INCOMPLETE',
+];
+
+const msgEl = document.getElementById('msg');
+
+function showMsg() {
+  msgEl.textContent = MSGS[Math.floor(Math.random() * MSGS.length)];
+  setTimeout(() => {
+    msgEl.textContent = '';
+    setTimeout(showMsg, 7000 + Math.random() * 22000);
+  }, 2500 + Math.random() * 3500);
+}
+
+setTimeout(showMsg, 2000 + Math.random() * 3000);
+
+/* ── GLITCH ────────────────────────────────────────────── */
+const freqEl = document.getElementById('freq');
+
+function doGlitch() {
+  const bursts = 1 + Math.floor(Math.random() * 3);
+  let i = 0;
+  function next() {
+    if (i >= bursts) { freqEl.classList.remove('glitching'); scheduleGlitch(); return; }
+    freqEl.classList.add('glitching');
+    i++;
+    setTimeout(() => {
+      freqEl.classList.remove('glitching');
+      setTimeout(next, 25 + Math.random() * 35);
+    }, 72 + Math.random() * 65);
+  }
+  next();
+}
+
+function scheduleGlitch() {
+  setTimeout(doGlitch, 20000 + Math.random() * 80000);
+}
+scheduleGlitch();
+
+/* ── NOISE CANVAS ──────────────────────────────────────── */
+const nc = document.getElementById('noise');
+const nx = nc.getContext('2d');
+const NW = 200, NH = 200;
+nc.width = NW; nc.height = NH;
+
+const nd = nx.createImageData(NW, NH);
+function renderNoise() {
+  const d = nd.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const v = Math.random() < 0.5 ? 255 : 0;
+    d[i] = d[i+1] = d[i+2] = v;
+    d[i+3] = Math.floor(Math.random() * 32);
+  }
+  nx.putImageData(nd, 0, 0);
+}
+renderNoise();
+setInterval(renderNoise, 105);
+
+/* ── AUDIO ─────────────────────────────────────────────── */
+let audioStarted = false;
+function startAudio() {
+  if (audioStarted) return;
+  audioStarted = true;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const rate = ctx.sampleRate;
+
+    const buf = ctx.createBuffer(1, rate * 4, rate);
+    const ch  = buf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+
+    const src = ctx.createBufferSource();
+    src.buffer = buf; src.loop = true;
+
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass'; bp.frequency.value = 850; bp.Q.value = 0.45;
+
+    const hs = ctx.createBiquadFilter();
+    hs.type = 'highshelf'; hs.frequency.value = 3200; hs.gain.value = -14;
+
+    const gain = ctx.createGain();
+    gain.gain.value = 0.013;
+
+    src.connect(bp); bp.connect(hs); hs.connect(gain); gain.connect(ctx.destination);
+    src.start();
+
+    function crackle() {
+      const cb  = ctx.createBuffer(1, Math.floor(rate * 0.045), rate);
+      const cch = cb.getChannelData(0);
+      for (let i = 0; i < cch.length; i++) {
+        cch[i] = (Math.random()*2-1) * Math.exp(-i/(rate*0.009));
+      }
+      const cs = ctx.createBufferSource();
+      cs.buffer = cb;
+      const cg = ctx.createGain();
+      cg.gain.value = 0.055 + Math.random() * 0.065;
+      cs.connect(cg); cg.connect(ctx.destination); cs.start();
+      setTimeout(crackle, 5000 + Math.random() * 24000);
+    }
+    setTimeout(crackle, 3500 + Math.random() * 5000);
+
+  } catch(e) {}
+}
+
+['click','touchstart','keydown'].forEach(e => {
+  document.addEventListener(e, startAudio, { once: true, passive: true });
+});
+</script>
+</body>
+</html>
